@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест на время - Китайский язык</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #de2910 0%, #ffde00 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .timer {
+            font-size: 2em;
+            text-align: center;
+            margin: 20px 0;
+            color: #de2910;
+            font-weight: bold;
+        }
+        .question-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid #de2910;
+            text-align: center;
+        }
+        .chinese-character {
+            font-size: 3em;
+            margin: 20px 0;
+            color: #de2910;
+        }
+        .pinyin {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #ff6b35;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .option-btn {
+            padding: 20px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover {
+            border-color: #2196F3;
+            transform: translateY(-2px);
+        }
+        .option-btn.correct {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        .option-btn.selected {
+            border-color: #2196F3;
+            background: #e3f2fd;
+        }
+        .progress {
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .start-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        .next-btn {
+            background: #2196F3;
+            color: white;
+        }
+        .result-btn {
+            background: #ff9800;
+            color: white;
+        }
+        .exit-btn {
+            background: #f44336;
+            color: white;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .results {
+            text-align: center;
+            font-size: 1.3em;
+            margin: 20px 0;
+        }
+        .score {
+            font-size: 2em;
+            color: #de2910;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+        .question-feedback {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .correct-feedback {
+            background: #e8f5e8;
+            color: #4CAF50;
+        }
+        .incorrect-feedback {
+            background: #ffebee;
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center;">🇨🇳 Тест на время</h1>
+        <p style="text-align: center;">10 вопросов • Выберите правильный перевод</p>
+        
+        <div id="startScreen">
+            <div class="question-card">
+                <h2>Готовы проверить свои знания?</h2>
+                <p>Вам будет показано 10 китайских слов с 4 вариантами перевода.</p>
+                <p>Постарайтесь ответить как можно быстрее!</p>
+                <button class="start-btn" onclick="startTest()">Начать тест 🚀</button>
+            </div>
+        </div>
+
+        <div id="testScreen" class="hidden">
+            <div class="timer" id="timer">00:00</div>
+            <div class="progress" id="progress">Вопрос 1 из 10</div>
+            
+            <div class="question-card">
+                <div class="chinese-character" id="questionChinese"></div>
+                <div class="pinyin" id="questionPinyin"></div>
+                
+                <div class="options" id="optionsContainer">
+                    <!-- Варианты ответов будут здесь -->
+                </div>
+
+                <div id="feedback" class="question-feedback hidden"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="exit-btn" onclick="exitTest()">❌ Прервать тест</button>
+                <button class="next-btn" onclick="nextQuestion()" id="nextBtn" disabled>Следующий вопрос →</button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="hidden">
+            <div class="question-card">
+                <h2>Тест завершен! 🎉</h2>
+                <div class="results">
+                    <div class="score" id="finalScore">0/10</div>
+                    <div id="timeResult">Время: 0 секунд</div>
+                    <div id="accuracy">Точность: 0%</div>
+                </div>
+                <div style="margin: 30px 0;">
+                    <button class="start-btn" onclick="restartTest()">Пройти ещё раз</button>
+                    <button class="result-btn" onclick="viewAllResults()">Все результаты</button>
+                    <button onclick="window.location.href='/'">В главное меню</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let startTime;
+        let timerInterval;
+        let timeTaken = 0;
+        let userAnswers = [];
+
+        function startTest() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('testScreen').classList.remove('hidden');
+            
+            fetch('/test/questions/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    questions = data.questions;
+                    userAnswers = new Array(questions.length).fill(null);
+                    startTime = new Date();
+                    startTimer();
+                    showQuestion(0);
+                });
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                timeTaken = Math.floor((now - startTime) / 1000);
+                const minutes = Math.floor(timeTaken / 60);
+                const seconds = timeTaken % 60;
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function showQuestion(index) {
+            if (index >= questions.length) {
+                finishTest();
+                return;
+            }
+
+            currentQuestion = index;
+            const question = questions[index];
+            
+            document.getElementById('questionChinese').textContent = question.chinese;
+            document.getElementById('questionPinyin').textContent = question.pinyin;
+            document.getElementById('progress').textContent = `Вопрос ${index + 1} из ${questions.length}`;
+            document.getElementById('feedback').classList.add('hidden');
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, optionIndex) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(option, question.correct_answer, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectAnswer(selected, correct, button) {
+            // Отключаем все кнопки
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('selected');
+            });
+
+            // Подсвечиваем выбранный ответ
+            button.classList.add('selected');
+
+            // Проверяем ответ
+            const isCorrect = selected === correct;
+            userAnswers[currentQuestion] = {
+                selected: selected,
+                correct: correct,
+                isCorrect: isCorrect
+            };
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+            } else {
+                button.classList.add('incorrect');
+                // Подсвечиваем правильный ответ
+                buttons.forEach(btn => {
+                    if (btn.textContent === correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Показываем краткий фидбэк
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = isCorrect ? '✅ Правильно!' : '❌ Неправильно!';
+            feedback.className = isCorrect ? 'question-feedback correct-feedback' : 'question-feedback incorrect-feedback';
+            feedback.classList.remove('hidden');
+
+            // Автоматически переходим к следующему вопросу через 1.5 секунды
+            document.getElementById('nextBtn').disabled = false;
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    nextQuestion();
+                } else {
+                    finishTest();
+                }
+            }, 1500);
+        }
+
+        function nextQuestion() {
+            showQuestion(currentQuestion + 1);
+        }
+
+        function exitTest() {
+            if (confirm('Вы уверены, что хотите прервать тест? Текущий прогресс не сохранится.')) {
+                clearInterval(timerInterval);
+                window.location.href = '/';
+            }
+        }
+
+        function finishTest() {
+            clearInterval(timerInterval);
+            
+            document.getElementById('testScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('timeResult').textContent = `Время: ${timeTaken} секунд`;
+            document.getElementById('accuracy').textContent = `Точность: ${Math.round((score / questions.length) * 100)}%`;
+            
+            // Сохраняем результат
+            fetch('/test/save-result/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    score: score,
+                    total_questions: questions.length,
+                    time_taken: timeTaken
+                })
+            });
+        }
+
+        function restartTest() {
+            score = 0;
+            currentQuestion = 0;
+            timeTaken = 0;
+            userAnswers = [];
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function viewAllResults() {
+            window.location.href = '/results/';
+        }
+    </script>
+</body>
+</html>

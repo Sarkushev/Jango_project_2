@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Изучение китайского</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #de2910 0%, #ffde00 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .word-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid #de2910;
+        }
+        .chinese-character {
+            font-size: 4em;
+            margin: 20px 0;
+            color: #de2910;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .pinyin {
+            font-size: 1.8em;
+            margin: 10px 0;
+            color: #ff6b35;
+        }
+        .translation-section {
+            background: rgba(222, 41, 16, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+            border: 1px solid #de2910;
+        }
+        .translation {
+            font-size: 1.5em;
+            margin: 10px 0;
+            color: #de2910;
+            font-weight: bold;
+        }
+        .example {
+            font-size: 1.1em;
+            margin: 15px 0;
+            color: #666;
+            font-style: italic;
+        }
+        .buttons {
+            margin: 30px 0;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 0 10px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        .know-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        .learn-btn {
+            background: #ff9800;
+            color: white;
+        }
+        .audio-btn {
+            background: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            margin: 10px;
+        }
+        .menu-btn {
+            background: #9C27B0;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            margin: 5px;
+        }
+        .stats-btn {
+            background: #607D8B;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            margin: 5px;
+        }
+        .dict-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .visible {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .audio-playing {
+            background: #ff4081 !important;
+            transform: scale(1.1);
+        }
+        .menu-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .dictionary-buttons {
+            margin: 20px 0;
+        }
+        .browser-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+        .login-notice {
+            background: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #1976d2;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇨🇳 Изучаем китайский</h1>
+        
+        <!-- Предупреждение для Firefox -->
+        <div class="browser-warning" id="firefoxWarning" style="display: none;">
+            ⚠️ Для лучшей работы озвучки рекомендуется использовать <strong>Google Chrome</strong> или <strong>Microsoft Edge</strong>
+        </div>
+        
+        {% if error %}
+            <div style="color: #de2910; text-align: center; margin: 20px;">
+                {{ error }}
+                <br>
+                <a href="/admin/" style="color: #4caf50;">Перейти в админку для добавления слов</a>
+            </div>
+        {% else %}
+            <div class="word-card">
+                <div class="chinese-character" id="chineseChar">{{ word.chinese }}</div>
+                <div class="pinyin" id="pinyinText">{{ word.pinyin }}</div>
+                
+                <!-- Кнопка озвучки -->
+                <button class="audio-btn" onclick="speakText('{{ word.chinese }}')" id="audioButton">🔊 Произнести</button>
+                
+                <!-- Секция с переводом -->
+                <div class="translation-section" id="translationSection">
+                    <div class="translation" id="translationText"></div>
+                    <div class="example" id="exampleSentence"></div>
+                    <div class="example" id="exampleTranslation"></div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="know-btn" onclick="markAsKnown({{ word.id }})">Знаю ✓</button>
+                <button class="learn-btn" onclick="showTranslationWithAudio({{ word.id }})">Учить 🎓</button>
+            </div>
+
+            <!-- Кнопки для словаря -->
+            <div class="dictionary-buttons">
+                {% if user.is_authenticated %}
+                    {% if in_dictionary %}
+                        <button class="dict-btn" onclick="removeFromDictionary({{ word.id }})" 
+                                style="background: #f44336; color: white;">
+                            ❌ Удалить из словаря
+                        </button>
+                    {% else %}
+                        <button class="dict-btn" onclick="addToDictionary({{ word.id }})" 
+                                style="background: #FFD700; color: #333;">
+                            ⭐ В словарь
+                        </button>
+                    {% endif %}
+                    <button class="dict-btn" onclick="window.location.href='/my-dictionary/'" 
+                            style="background: #9C27B0; color: white; margin-left: 10px;">
+                        📚 Мой словарь
+                    </button>
+                {% else %}
+                    <div class="login-notice">
+                        ⭐ <a href="/admin/login/?next=/" style="color: #1976d2; font-weight: bold;">Войдите в систему</a>, чтобы добавлять слова в личный словарь
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="window.location.href='/test/'">🏆 Тест на время</button>
+                <button class="stats-btn" onclick="window.location.href='/results/'">📊 Результаты</button>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Определяем браузер
+        const isFirefox = navigator.userAgent.toLowerCase().includes('firefox');
+        const isChrome = navigator.userAgent.toLowerCase().includes('chrome');
+        
+        // Показываем предупреждение для Firefox
+        if (isFirefox) {
+            document.getElementById('firefoxWarning').style.display = 'block';
+        }
+
+        function markAsKnown(wordId) {
+            fetch(`/mark-known/${wordId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload();
+                    }
+                });
+        }
+
+        function showTranslation(wordId) {
+            fetch(`/show-translation/${wordId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('translationText').textContent = 
+                            `Перевод: ${data.translation}`;
+                        
+                        if (data.example_sentence) {
+                            document.getElementById('exampleSentence').textContent = 
+                                `Пример: ${data.example_sentence}`;
+                            document.getElementById('exampleTranslation').textContent = 
+                                `Перевод примера: ${data.example_translation}`;
+                        } else {
+                            document.getElementById('exampleSentence').textContent = '';
+                            document.getElementById('exampleTranslation').textContent = '';
+                        }
+                        
+                        document.getElementById('translationSection').classList.add('visible');
+                        document.getElementById('translationSection').style.display = 'block';
+                    }
+                });
+        }
+
+        function speakText(text) {
+            const button = document.getElementById('audioButton');
+            
+            if (isChrome) {
+                // Для Chrome используем Web Speech API
+                useWebSpeechAPI(text, button);
+            } else {
+                // Для Firefox и других браузеров используем внешний сервис
+                useExternalTTS(text, button);
+            }
+        }
+
+        function useWebSpeechAPI(text, button) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                
+                button.classList.add('audio-playing');
+                button.textContent = '🔊 Звучит...';
+                button.disabled = true;
+                
+                utterance.onend = function() {
+                    button.classList.remove('audio-playing');
+                    button.textContent = '🔊 Произнести';
+                    button.disabled = false;
+                };
+                
+                utterance.onerror = function() {
+                    button.classList.remove('audio-playing');
+                    button.textContent = '🔊 Произнести';
+                    button.disabled = false;
+                    // Если не сработало, пробуем внешний сервис
+                    useExternalTTS(text, button);
+                };
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                useExternalTTS(text, button);
+            }
+        }
+
+        function useExternalTTS(text, button) {
+            button.textContent = '🔊 Загрузка...';
+            button.disabled = true;
+            
+            // Используем Google Translate TTS
+            const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=zh-CN&client=tw-ob`;
+            
+            const audio = new Audio(audioUrl);
+            
+            audio.oncanplay = function() {
+                button.textContent = '🔊 Звучит...';
+                audio.play().catch(error => {
+                    console.log('Audio play failed:', error);
+                    showAudioError(button);
+                });
+            };
+            
+            audio.onended = function() {
+                button.classList.remove('audio-playing');
+                button.textContent = '🔊 Произнести';
+                button.disabled = false;
+            };
+            
+            audio.onerror = function() {
+                showAudioError(button);
+            };
+            
+            // Таймаут на случай проблем с загрузкой
+            setTimeout(() => {
+                if (button.textContent === '🔊 Загрузка...') {
+                    showAudioError(button);
+                }
+            }, 5000);
+        }
+
+        function showAudioError(button) {
+            button.classList.remove('audio-playing');
+            button.textContent = '🔊 Произнести';
+            button.disabled = false;
+            
+            if (isFirefox) {
+                alert('Озвучка в Firefox может не работать из-за ограничений браузера.\n\nРекомендуем:\n1. Использовать Google Chrome\n2. Проверить настройки автовоспроизведения\n3. Разрешить автовоспроизведение для этого сайта');
+            } else {
+                alert('Не удалось воспроизвести звук. Проверьте настройки браузера.');
+            }
+        }
+
+        function showTranslationWithAudio(wordId) {
+            showTranslation(wordId);
+            setTimeout(() => {
+                const chineseText = document.getElementById('chineseChar').textContent;
+                speakText(chineseText);
+            }, 500);
+        }
+
+        function addToDictionary(wordId) {
+            fetch(`/add-to-dictionary/${wordId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'added') {
+                        alert('Слово добавлено в ваш словарь!');
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('Ошибка при добавлении в словарь');
+                console.error('Error:', error);
+                location.reload();
+                });
+        }
+
+        function removeFromDictionary(wordId) {
+            if (confirm('Удалить слово из словаря?')) {
+                fetch(`/remove-from-dictionary/${wordId}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'removed') {
+                            alert('Слово удалено из словаря');
+                            location.reload();
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        alert('Ошибка при удалении из словаря');
+                        console.error('Error:', error);
+                        location.reload();
+                    });
+            }
+        }
+
+        // Автоматическое произношение при загрузке страницы (опционально)
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     setTimeout(() => {
+        //         const chineseText = document.getElementById('chineseChar').textContent;
+        //         // speakText(chineseText); // Раскомментируйте для авто-озвучки
+        //     }, 1000);
+        // });
+    </script>
+</body>
+</html>

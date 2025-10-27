@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты тестов</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #de2910 0%, #ffde00 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .result-item {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 5px solid #de2910;
+        }
+        .score {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #de2910;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #2196F3;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇨🇳 История результатов</h1>
+        <button onclick="window.location.href='/test/'">← Назад к тесту</button>
+        <button onclick="window.location.href='/'">В главное меню</button>
+        
+        {% for result in results %}
+        <div class="result-item">
+            <div class="score">{{ result.score }}/{{ result.total_questions }}</div>
+            <div>Время: {{ result.time_taken }} секунд</div>
+            <div>Точность: {{ result.accuracy_percent }}%</div>
+            <div>Дата: {{ result.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% empty %}
+        <p>Пока нет результатов тестов.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>

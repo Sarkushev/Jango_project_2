@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой словарь - Китайский язык</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #de2910 0%, #ffde00 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .word-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 5px solid #de2910;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .word-info {
+            flex-grow: 1;
+        }
+        .chinese-char {
+            font-size: 2em;
+            color: #de2910;
+            font-weight: bold;
+        }
+        .pinyin {
+            font-size: 1.2em;
+            color: #ff6b35;
+            margin: 5px 0;
+        }
+        .translation {
+            font-size: 1.1em;
+            color: #666;
+        }
+        .word-actions {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .remove-btn {
+            background: #f44336;
+            color: white;
+        }
+        .audio-btn {
+            background: #2196F3;
+            color: white;
+        }
+        .back-btn {
+            background: #607D8B;
+            color: white;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        .empty-dictionary {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .added-date {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center;">🇨🇳 Мой словарь</h1>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="back-btn" onclick="window.location.href='/'">← Назад к изучению</button>
+        </div>
+
+        {% if user_words %}
+            <p>Количество слов: <strong>{{ user_words|length }}</strong></p>
+            
+            {% for user_word in user_words %}
+            <div class="word-item">
+                <div class="word-info">
+                    <div class="chinese-char">{{ user_word.word.chinese }}</div>
+                    <div class="pinyin">{{ user_word.word.pinyin }}</div>
+                    <div class="translation">{{ user_word.word.translation }}</div>
+                    <div class="added-date">Добавлено: {{ user_word.added_at|date:"d.m.Y H:i" }}</div>
+                </div>
+                <div class="word-actions">
+                    <button class="audio-btn" onclick="speakText('{{ user_word.word.chinese }}')">🔊</button>
+                    <button class="remove-btn" onclick="removeFromDictionary({{ user_word.word.id }})">🗑️ Удалить</button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-dictionary">
+                <h2>Ваш словарь пуст</h2>
+                <p>Добавляйте слова во время изучения, нажимая на кнопку "⭐ В словарь"</p>
+                <button class="back-btn" onclick="window.location.href='/'">Начать изучение</button>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function speakText(text) {
+            // Используем Web Speech API или внешний сервис
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            } else {
+                // Альтернативный метод для Firefox
+                const audioUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=zh-CN&client=tw-ob`;
+                const audio = new Audio(audioUrl);
+                audio.play();
+            }
+        }
+
+        function removeFromDictionary(wordId) {
+            if (confirm('Удалить слово из словаря?')) {
+                fetch(`/remove-from-dictionary/${wordId}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'removed') {
+                            location.reload();
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => {
+                        alert('Ошибка при удалении слова');
+                    });
+            }
+        }
+    </script>
+</body>
+</html>
